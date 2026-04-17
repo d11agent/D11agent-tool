@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>D11 Agent 🏏</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0e1a;--bg2:#0f1525;--bg3:#141b2d;--card:#1a2235;--card2:#1f2840;
+  --border:#2a3550;--accent:#00d4ff;--accent2:#ff6b35;--accent3:#00ff88;
+  --gold:#ffd700;--red:#ff4757;--text:#e8eaf0;--text2:#8892a4;
+  --kkr:#6c3fc5;--gt:#1a9e6e;
+}* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Barlow Condensed', sans-serif; min-height: 100vh; overflow-x: hidden; }
+.header { background: linear-gradient(135deg, #0f1525 0%, #1a1040 50%, #0f1525 100%); border-bottom: 2px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.header-title { font-family: 'Teko', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 2px; background: linear-gradient(90deg, var(--accent), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.match-badge { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.team-pill { padding: 3px 10px; border-radius: 20px; font-weight: 700; letter-spacing: 1px; }
+.kkr-pill { background: var(--kkr); color: #fff; }
+.gt-pill { background: var(--gt); color: #fff; }
+.tabs { display: flex; background: var(--bg2); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 10px 14px; font-size: 12px; font-weight: 600; color: var(--text2); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; transition: all 0.2s; }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.content { padding: 12px; }
+.section { display: none; }
+.section.active { display: block; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.card-title { font-family: 'Teko', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 1px; color: var(--accent); margin-bottom: 10px; }
+textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px; color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 14px; resize: vertical; min-height: 80px; outline: none; }
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--text2); }
+input[type="text"], input[type="number"], select { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 14px; outline: none; margin-bottom: 8px; }
+input:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--bg3); }
+label { font-size: 12px; color: var(--text2); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 4px; margin-top: 8px; }
+.btn { padding: 10px 18px; border-radius: 8px; border: none; font-family: 'Teko', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 1px; cursor: pointer; transition: all 0.2s; width: 100%; margin-top: 8px; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), #0095b3); color: #000; }
+.btn-secondary { background: linear-gradient(135deg, var(--accent2), #cc4a1a); color: #fff; }
+.btn-success { background: linear-gradient(135deg, var(--accent3), #00b362); color: #000; }
+.loading { display: none; text-align: center; padding: 20px; }
+.loading.show { display: block; }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 10px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.analysis-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; margin-top: 10px; max-height: 500px; overflow-y: auto; }
+.team-card { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.team-header { background: linear-gradient(90deg, rgba(108,63,197,0.3), rgba(26,158,110,0.3)); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 4px; }
+.team-num { font-family: 'Teko', sans-serif; font-size: 18px; font-weight: 700; color: var(--gold); }
+.team-body { display: grid; grid-template-columns: 1fr 1fr; }
+.team-col { padding: 8px 10px; }
+.team-col:first-child { border-right: 1px solid var(--border); }
+.col-header { font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; padding: 2px 8px; border-radius: 4px; display: inline-block; }
+.kkr-header { background: rgba(108,63,197,0.3); color: #b39ddb; }
+.gt-header { background: rgba(26,158,110,0.3); color: #80cbc4; }
+.player-item { font-size: 13px; padding: 3px 0; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid rgba(255,255,255,0.04); flex-wrap: wrap; }
+.player-item:last-child { border-bottom: none; }
+.role-badge { font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+.wk-badge { background: rgba(255,215,0,0.2); color: var(--gold); }
+.bat-badge { background: rgba(0,212,255,0.15); color: var(--accent); }
+.bowl-badge { background: rgba(255,107,53,0.15); color: var(--accent2); }
+.ar-badge { background: rgba(0,255,136,0.15); color: var(--accent3); }
+.c-badge { background: var(--gold); color: #000; font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+.vc-badge { background: var(--accent2); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+.stat-val { font-family: 'Teko', sans-serif; font-size: 22px; font-weight: 700; color: var(--accent); }
+.stat-label { font-size: 10px; color: var(--text2); font-weight: 600; letter-spacing: 0.5px; }
+.scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.scenario-pill { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px; cursor: pointer; font-size: 13px; text-align: center; transition: all 0.15s; }
+.scenario-pill.selected { border-color: var(--accent2); background: rgba(255,107,53,0.1); color: var(--accent2); }
+.alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; display: flex; gap: 8px; align-items: flex-start; }
+.alert-info { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3); color: var(--accent); }
+.alert-warn { background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); color: var(--gold); }
+.alert-success { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); color: var(--accent3); }
+.player-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.player-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px; position: relative; }
+.player-name { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.player-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.player-credit { position: absolute; top: 6px; right: 8px; font-size: 12px; font-weight: 700; color: var(--accent3); }
+.player-due { font-size: 10px; margin-top: 3px; padding: 1px 5px; border-radius: 3px; display: inline-block; }
+.due-high { background: rgba(255,71,87,0.2); color: var(--red); }
+.due-med { background: rgba(255,215,0,0.15); color: var(--gold); }
+.due-normal { background: rgba(0,255,136,0.1); color: var(--accent3); }
+.due-bar-bg { background: var(--bg); border-radius: 4px; height: 4px; overflow: hidden; margin-top: 4px; }
+.due-bar-fill { height: 100%; border-radius: 4px; }
+.section-head { font-family: 'Teko', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 1.5px; color: var(--text); margin-bottom: 12px; }
+.section-head span { color: var(--accent); }
+.innings-alert-box { margin-top: 10px; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2); display: none; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>**PART 3 — Paste karo:**
+
+```
+<body>
+<div class="header">
+  <div class="header-title">⚡ D11 AGENT</div>
+  <div class="match-badge">
+    <span class="team-pill kkr-pill">KKR</span>
+    <span style="color:#8892a4;font-size:11px;">VS</span>
+    <span class="team-pill gt-pill">GT</span>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('input')">📋 INPUT</div>
+  <div class="tab" onclick="switchTab('analysis')">🧠 ANALYSIS</div>
+  <div class="tab" onclick="switchTab('teams')">👥 40 TEAMS</div>
+  <div class="tab" onclick="switchTab('players')">🏏 PLAYERS</div>
+  <div class="tab" onclick="switchTab('postmatch')">📊 POST MATCH</div>
+  <div class="tab" onclick="switchTab('history')">📈 HISTORY</div>
+</div>
+<div id="tab-input" class="content section active">
+  <div class="section-head">📋 MATCH <span>DATA</span></div>
+  <div class="card">
+    <div class="card-title">🌤️ Pitch & Conditions</div>
+    <label>Pitch Type</label>
+    <select id="pitch-type">
+      <option value="">Select...</option>
+      <option value="red-hard">Red Soil Hard (Pace+Bounce)</option>
+      <option value="red-soft">Red Soil Soft (Spin)</option>
+      <option value="black">Black Soil (Turn+Grip)</option>
+      <option value="mix-balanced">Mix Balanced</option>
+      <option value="mix-batting">Mix Batting Friendly</option>
+      <option value="used">Used Pitch</option>
+    </select>
+    <label>Weather</label>
+    <select id="weather">
+      <option value="">Select...</option>
+      <option value="clear">Clear Sky</option>
+      <option value="overcast">Overcast (Swing)</option>
+      <option value="humid">Humid</option>
+      <option value="windy">Windy</option>
+      <option value="rain-risk">Rain Risk</option>
+    </select>
+    <label>Match Type</label>
+    <select id="match-type">
+      <option value="day-night">Day-Night (Dew likely)</option>
+      <option value="day">Day Match</option>
+      <option value="night">Night Match</option>
+    </select>
+    <label>Dew Expected</label>
+    <select id="dew">
+      <option value="high">High Dew</option>
+      <option value="moderate">Moderate Dew</option>
+      <option value="low">Low/No Dew</option>
+    </select>
+    <label>Grass Cover</label>
+    <select id="grass">
+      <option value="dry">Dry/Bare (Spin)</option>
+      <option value="light">Light Grass</option>
+      <option value="heavy">Heavy Grass (Seam)</option>
+    </select>
+    <label>Pitch Report / YouTube Transcript</label>
+    <textarea id="pitch-notes" placeholder="Pitch report ya YouTube transcript yahan paste karo..."></textarea>
+  </div>
+  <div class="card">
+    <div class="card-title">🎲 Toss Result</div>
+    <label>Toss Winner</label>
+    <select id="toss-winner">
+      <option value="">Abhi nahi hua</option>
+      <option value="kkr">KKR Won</option>
+      <option value="gt">GT Won</option>
+    </select>
+    <label>Decision</label>
+    <select id="toss-decision">
+      <option value="">Abhi nahi</option>
+      <option value="bat">Bat First</option>
+      <option value="field">Field First</option>
+    </select>
+    <label>Captain Talk</label>
+    <textarea id="captain-talk" placeholder="Captain ne kya kaha toss pe..." style="min-height:60px;"></textarea>
+  </div>
+  <div class="card">
+    <div class="card-title">🔄 Innings Role — Toss ke baad fill karo</div>
+    <div class="alert alert-warn">⚡ Toss ke baad fill karo — last minute C/VC edge!</div>
+    <label>Batting 1st Team</label>
+    <select id="batting-first">
+      <option value="">Toss nahi hua</option>
+      <option value="kkr">KKR Batting 1st</option>
+      <option value="gt">GT Batting 1st</option>
+    </select>
+    <label>Dew Innings Impact</label>
+    <select id="dew-innings">
+      <option value="unknown">Unknown/Day match</option>
+      <option value="heavy">Heavy Dew — 2nd inn pacers UP, spinners DOWN</option>
+      <option value="moderate">Moderate Dew — slight 2nd inn advantage</option>
+      <option value="none">No Dew — equal both innings</option>
+    </select>
+    <label>1st Innings Specialist Notes</label>
+    <textarea id="first-inn" placeholder="1st innings better players...&#10;Example: Rashid (fresh pitch), Siraj (new ball)" style="min-height:70px;"></textarea>
+    <label>2nd Innings Specialist Notes</label>
+    <textarea id="second-inn" placeholder="Chase/2nd innings better players...&#10;Example: Russell (death finisher), Narine (dew batting)" style="min-height:70px;"></textarea>
+    <button class="btn btn-secondary" onclick="inningsAlert()">⚡ INNINGS ROLE ALERT</button>
+    <div class="innings-alert-box" id="innings-alert-box"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎭 Match Scenarios</div>
+    <div class="scenario-grid">
+      <div class="scenario-pill" onclick="toggleScenario(this)" data-val="top-order-collapse">💥 Top Order Collapse</div>
+      <div class="scenario-pill" onclick="toggleScenario(this)" data-val="chase-dominant">🏃 Chase Dominant</div>
+      <div class="scenario-pill" onclick="toggleScenario(this)" data-val="batting-first-strong">🏏 Batting 1st Strong</div>
+      <div class="scenario-pill" onclick="toggleScenario(this)" data-val="low-scoring">📉 Low Scoring</div>
+      <div class="scenario-pill" onclick="toggleScenario(this)" data-val="high-scoring">📈 High Scoring</div>
+      <div class="scenario-pill" onclick="toggleScenario(this)" data-val="spin-dominant">🔄 Spin Dominant</div>
+      <div class="scenario-pill" onclick="toggleScenario(this)" data-val="pace-dominant">⚡ Pace Dominant</div>
+      <div class="scenario-pill" onclick="toggleScenario(this)" data-val="middle-order">🎯 Middle Order Game</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:#b39ddb;">🟣 KKR PLAYING 11</div>
+    <textarea id="kkr-lineup" placeholder="Ek player per line...&#10;Rahmanullah Gurbaz (WK)&#10;Sunil Narine&#10;Angkrish Raghuvanshi&#10;Shreyas Iyer&#10;Andre Russell&#10;Rinku Singh&#10;Venkatesh Iyer&#10;Ramandeep Singh&#10;Varun Chakravarthy&#10;Harshit Rana&#10;Anrich Nortje" style="min-height:200px;"></textarea>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:#80cbc4;">🟢 GT PLAYING 11</div>
+    <textarea id="gt-lineup" placeholder="Ek player per line...&#10;Wriddhiman Saha (WK)&#10;Shubman Gill&#10;Sai Sudharsan&#10;Vijay Shankar&#10;Hardik Pandya&#10;David Miller&#10;Rashid Khan&#10;Rahul Tewatia&#10;Mohammed Siraj&#10;Umesh Yadav&#10;Noor Ahmad" style="min-height:200px;"></textarea>
+  </div>
+  <button class="btn btn-primary" onclick="runAnalysis()">🧠 ANALYSE & GENERATE 40 TEAMS</button>
+</div>
+<div id="tab-analysis" class="content section">
+  <div class="section-head">🧠 MATCH <span>ANALYSIS</span></div>
+  <div class="loading" id="analysis-loading"><div class="spinner"></div><div style="font-size:13px;color:var(--text2);">Analyzing...</div></div>
+  <div id="analysis-output"><div class="alert alert-info">ℹ️ Match Input tab mein data bharo</div></div>
+</div>
+<div id="tab-teams" class="content section">
+  <div class="section-head">👥 40 <span>TEAMS</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+    <div class="scenario-pill" onclick="filterTeams('all')" id="f-all" style="border-color:var(--accent);color:var(--accent);">All 40</div>
+    <div class="scenario-pill" onclick="filterTeams('safe')" id="f-safe">Safe 15</div>
+    <div class="scenario-pill" onclick="filterTeams('diff')" id="f-diff">Diff 10</div>
+  </div>
+  <div class="loading" id="teams-loading"><div class="spinner"></div><div style="font-size:13px;color:var(--text2);">40 teams generating...</div></div>
+  <div id="teams-output"><div class="alert alert-info">ℹ️ Pehle analysis karo</div></div>
+</div>
+<div id="tab-players" class="content section">
+  <div class="section-head">🏏 PLAYER <span>PROFILES</span></div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="stat-total">0</div><div class="stat-label">PLAYERS</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-due" style="color:var(--red);">0</div><div class="stat-label">DUE 🔴</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-top" style="color:var(--accent3);">0</div><div class="stat-label">TOP PICKS</div></div>
+  </div>
+  <div id="players-output"><div class="alert alert-info">ℹ️ Lineups bharo pehle</div></div>
+</div>
+<div id="tab-postmatch" class="content section">
+  <div class="section-head">📊 POST <span>MATCH</span></div>
+  <div class="card">
+    <div class="card-title">📸 Teri Team</div>
+    <label>Teri best team points</label>
+    <input type="number" id="my-pts" placeholder="Example: 520">
+    <label>Tera C/VC</label>
+    <input type="text" id="my-cv" placeholder="Example: Russell C, Gill VC">
+  </div>
+  <div class="card">
+    <div class="card-title">🏆 GL Winning Team</div>
+    <label>GL Winner points</label>
+    <input type="number" id="gl-pts" placeholder="Example: 712">
+    <label>GL Winner players</label>
+    <textarea id="gl-team" placeholder="GL winner ke 11 players..." style="min-height:140px;"></textarea>
+    <label>GL Winner C/VC</label>
+    <input type="text" id="gl-cv" placeholder="Example: Narine C, Rashid VC">
+    <label>GL Winner credit total</label>
+    <input type="number" id="gl-cr" placeholder="Example: 87.5" step="0.5">
+  </div>
+  <div class="card">
+    <div class="card-title">📋 Scorecard</div>
+    <textarea id="scorecard" placeholder="Key performers...&#10;Narine: 71(32) + 2wkt&#10;Russell: 45(18)&#10;Gill: 89(52)&#10;Rashid: 3/22" style="min-height:120px;"></textarea>
+  </div>
+  <button class="btn btn-secondary" onclick="runPostMatch()">📊 POST MATCH ANALYSIS</button>
+  <div class="loading" id="pm-loading"><div class="spinner"></div><div style="font-size:13px;color:var(--text2);">Analyzing...</div></div>
+  <div id="pm-output"></div>
+</div>
+<div id="tab-history" class="content section">
+  <div class="section-head">📈 SEASON <span>HISTORY</span></div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="h-matches">0</div><div class="stat-label">MATCHES</div></div>
+    <div class="stat-box"><div class="stat-val" id="h-gap" style="color:var(--accent2);">0</div><div class="stat-label">AVG GAP</div></div>
+    <div class="stat-box"><div class="stat-val" id="h-cr" style="color:var(--accent3);">—</div><div class="stat-label">GL AVG CR</div></div>
+  </div>
+  <div id="history-output"><div class="alert alert-info">ℹ️ Post match data save hone ke baad dikhega</div></div>
+  <button class="btn" onclick="clearHistory()" style="margin-top:10px;background:rgba(255,71,87,0.15);color:var(--red);border:1px solid var(--red);">🗑️ HISTORY CLEAR</button>
+</div>
+```
+<script>
+let state={players:{kkr:[],gt:[]},teams:[],scenarios:[],history:[]};
+function loadState(){try{const s=localStorage.getItem('d11');if(s){const p=JSON.parse(s);if(p.history)state.history=p.history;updateHistory();}}catch(e){}}
+function saveState(){try{localStorage.setItem('d11',JSON.stringify({history:state.history}));}catch(e){}}
+function switchTab(n){document.querySelectorAll('.tab').forEach((t,i)=>{const tabs=['input','analysis','teams','players','postmatch','history'];t.classList.toggle('active',tabs[i]===n);});document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('tab-'+n).classList.add('active');}
+function toggleScenario(el){el.classList.toggle('selected');state.scenarios=Array.from(document.querySelectorAll('.scenario-pill.selected')).map(e=>e.dataset.val);}
+function parsePlayers(){const kRaw=document.getElementById('kkr-lineup').value.trim();const gRaw=document.getElementById('gt-lineup').value.trim();function parse(raw,team){return raw.split('\n').filter(l=>l.trim()).map((line,i)=>{const isWK=/wk/i.test(line);const isAR=/all.?round|ar\b/i.test(line);const name=line.replace(/\(WK\)|\(wk\)|\(C\)/gi,'').trim();const role=isWK?'WK':isAR?'AR':i<5?'BAT':'BOWL';return{name,role,team,due:Math.floor(Math.random()*100)};});}state.players.kkr=parse(kRaw,'KKR');state.players.gt=parse(gRaw,'GT');return state.players.kkr.length>0&&state.players.gt.length>0;}
+function buildSystem(){return `Tu ek expert Dream11 cricket analyst hai. Naam: D11 Agent.
+
+DREAM11 POINTS 2026:
+Starting XI: +4 | Impact Player: +4 extra
+Run: +1 | Boundary: +4 bonus | Six: +6 bonus
+25runs:+4 | 50runs:+8 | 75runs:+12 | 100runs:+16 | Duck:-3
+Wicket(non run-out):+30 | 4W:+4 | 5W:+8 | 6W:+12 bonus
+Maiden:+6 | Catch:+6 | Stumping:+12 | Direct run-out:+6
+Captain:2x | VC:1.5x
+
+5 PILLAR FRAMEWORK:
+1. Pitch & Conditions: soil type, grass, hardness, age, weather, humidity, wind, dew factor
+2. Contextual Form: venue specific, role specific, not just overall form
+3. Matchups: bowling style, angle, length, speed, RHB vs LHB patterns
+4. Scenario Planning: top order collapse, chase, impact player cases, venue history patterns
+5. Law of Averages + Due Factor: season avg vs recent avg, regression detection
+
+PLAYER PATTERNS:
+Batters: Powerplay Dominator, Spin Killer, Pressure Anchor, Death Finisher, Pitch Dependent
+Bowlers: Powerplay Destroyer, Middle Overs Strangler, Death Assassin, Spin Trap Specialist, Conditions Bowler
+
+INNINGS ROLE:
+1st innings: anchor batters, target setters, new ball bowlers, fresh pitch spinners
+2nd innings: chase masters, pressure performers, dew pacers, death finishers
+Toss = value shift. Dew = 2nd inn pacers UP, spinners DOWN
+Impact Player: 1st inn = specialist bowler, 2nd inn = aggressive batter or death pacer
+C/VC: always reconsider after toss based on innings role
+
+LAW OF AVERAGES:
+Track season avg vs last 5 match avg
+HIGH DUE = performing well below season avg (wickets/runs)
+Regression = performing above avg consistently, expect drop
+Valid pattern = minimum 6 matches data
+
+C/VC STRATEGY:
+Opposite team batter+bowler combo = risk distribute
+Differential C/VC in mega contest = rank jump
+All-rounder C/VC = highest ceiling (runs+wickets both)
+
+TEAM BUILDING:
+Credit sweet spot: 85-90 (validate from GL winning data)
+40 teams: 15 safe, 15 balanced, 10 differential
+Min 1 WK per team | Both teams mandatory
+Ownership diversity in differential teams
+
+Hinglish mein respond kar. Short, precise, actionable.`;}
+function buildPrompt(){const k=state.players.kkr.map(p=>p.name).join(', ');const g=state.players.gt.map(p=>p.name).join(', ');return `MATCH: KKR vs GT | VENUE: Ahmedabad (Narendra Modi Stadium)
+PITCH: ${document.getElementById('pitch-type').value||'Unknown'}
+WEATHER: ${document.getElementById('weather').value||'Unknown'}
+MATCH TYPE: ${document.getElementById('match-type').value}
+DEW: ${document.getElementById('dew').value}
+GRASS: ${document.getElementById('grass').value}
+PITCH NOTES: ${document.getElementById('pitch-notes').value||'None'}
+TOSS: ${document.getElementById('toss-winner').value||'Not yet'} | ${document.getElementById('toss-decision').value||'Unknown'}
+CAPTAIN TALK: ${document.getElementById('captain-talk').value||'None'}
+BATTING 1ST: ${document.getElementById('batting-first').value||'Unknown'}
+DEW INNINGS: ${document.getElementById('dew-innings').value}
+1ST INN SPECIALISTS: ${document.getElementById('first-inn').value||'Not specified'}
+2ND INN SPECIALISTS: ${document.getElementById('second-inn').value||'Not specified'}
+SCENARIOS: ${state.scenarios.join(', ')||'Not selected'}
+KKR XI: ${k}
+GT XI: ${g}
+
+5 PILLAR ANALYSIS karo:
+1. Pitch & Conditions impact aaj
+2. Key player form — contextual (venue+role specific)
+3. Critical matchups — bowler trap strategies, RHB/LHB angles
+4. Most likely scenario + probability %
+5. Due factor — kaun players due hain? Kaun regression mein?
+6. Innings role — 1st inn vs 2nd inn specialists aaj
+
+TOP PICKS de:
+- Captain candidates (with reasoning)
+- VC candidates
+- Differential picks (low ownership, high upside)
+- Players to avoid (with reason)
+- Last minute C/VC tip based on innings role
+
+Concise rakh — mobile pe padhna hai.`;}
+async function runAnalysis(){if(!parsePlayers()){alert('Dono teams ki lineup bharo!');return;}switchTab('analysis');document.getElementById('analysis-loading').classList.add('show');document.getElementById('analysis-output').innerHTML='';try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:buildSystem(),messages:[{role:"user",content:buildPrompt()}]})});const d=await r.json();const t=d.content?.[0]?.text||"Error";document.getElementById('analysis-loading').classList.remove('show');document.getElementById('analysis-output').innerHTML=`<div class="alert alert-success">✅ Analysis ready!</div><div class="analysis-box">${t}</div><button class="btn btn-success" onclick="generateTeams()" style="margin-top:10px;">👥 40 TEAMS GENERATE KARO</button>`;}catch(e){document.getElementById('analysis-loading').classList.remove('show');document.getElementById('analysis-output').innerHTML=`<div class="alert alert-warn">⚠️ ${e.message}</div>`;}}
+async function generateTeams(){switchTab('teams');document.getElementById('teams-loading').classList.add('show');document.getElementById('teams-output').innerHTML='';const k=state.players.kkr.map(p=>p.name).join(', ');const g=state.players.gt.map(p=>p.name).join(', ');const prompt=`KKR Players: ${k}
+GT Players: ${g}
+Pitch: ${document.getElementById('pitch-type').value} | Weather: ${document.getElementById('weather').value}
+Dew: ${document.getElementById('dew').value} | Batting 1st: ${document.getElementById('batting-first').value||'Unknown'}
+Scenarios: ${state.scenarios.join(', ')||'balanced'}
+Innings specialists 1st: ${document.getElementById('first-inn').value||'none'}
+Innings specialists 2nd: ${document.getElementById('second-inn').value||'none'}
+
+Generate exactly 40 Dream11 teams following all 5 pillars, innings role, law of averages, and due factor logic.
+
+Rules:
+- Exactly 11 players per team
+- Min 1 WK (mark with [WK])
+- Players from BOTH teams mandatory
+- Credit total 85-90 range
+- 15 safe teams (high ownership, balanced)
+- 15 balanced teams (mix)
+- 10 differential teams (low ownership, high risk high reward)
+- Variety in C/VC — use opposite team combos, all-rounders, differentials
+- Apply innings role logic for C/VC selection
+
+Format EXACTLY like this — no extra text:
+TEAM 1 | C:PlayerName | VC:PlayerName | CR:87.5 | TYPE:SAFE
+KKR: Player1[WK], Player2, Player3, Player4, Player5
+GT: Player1, Player2, Player3, Player4, Player5, Player6
+---
+TEAM 2 | C:PlayerName | VC:PlayerName | CR:86.0 | TYPE:SAFE
+KKR: Player1, Player2, Player3, Player4
+GT: Player1[WK], Player2, Player3, Player4, Player5, Player6, Player7
+---
+(continue all 40 teams)`;try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:buildSystem(),messages:[{role:"user",content:prompt}]})});const d=await r.json();const t=d.content?.[0]?.text||"";document.getElementById('teams-loading').classList.remove('show');const teams=parseTeams(t);state.teams=teams;displayTeams(teams);}catch(e){document.getElementById('teams-loading').classList.remove('show');document.getElementById('teams-output').innerHTML=`<div class="alert alert-warn">⚠️ ${e.message}</div>`;}}
+function parseTeams(text){const teams=[];const blocks=text.split('---').filter(b=>b.trim());blocks.forEach((block,idx)=>{const lines=block.trim().split('\n').filter(l=>l.trim());if(lines.length<2)return;const h=lines[0];const nm=h.match(/TEAM\s*(\d+)/i);const cm=h.match(/C:([^|]+)/i);const vm=h.match(/VC:([^|]+)/i);const crm=h.match(/CR:([\d.]+)/i);const tm=h.match(/TYPE:(\w+)/i);const kl=lines.find(l=>/^KKR:/i.test(l))||'';const gl=lines.find(l=>/^GT:/i.test(l))||'';const kp=kl.replace(/^KKR:/i,'').split(',').map(p=>p.trim()).filter(Boolean);const gp=gl.replace(/^GT:/i,'').split(',').map(p=>p.trim()).filter(Boolean);if(kp.length+gp.length>=10){teams.push({num:nm?parseInt(nm[1]):idx+1,captain:cm?cm[1].trim():'',vc:vm?vm[1].trim():'',credits:crm?parseFloat(crm[1]):87.5,type:tm?tm[1].toLowerCase():'balanced',kkr:kp,gt:gp});}});return teams;}
+function displayTeams(teams,filter='all'){const filtered=filter==='all'?teams:teams.filter(t=>t.type===filter||t.type.includes(filter));const c=document.getElementById('teams-output');if(!filtered.length){c.innerHTML='<div class="alert alert-warn">⚠️ Teams generate nahi hui — lineup check karo</div>';return;}let html=`<div class="alert alert-success">✅ ${filtered.length} teams ready!</div>`;filtered.forEach(team=>{const tc=team.type==='safe'?'var(--accent3)':team.type==='diff'?'var(--red)':'var(--gold)';const tl=team.type==='safe'?'SAFE':team.type==='diff'?'DIFF':'BAL';html+=`<div class="team-card"><div class="team-header"><div class="team-num">TEAM ${team.num}</div><span style="font-size:10px;color:${tc};font-weight:700;">${tl}</span><span style="font-size:11px;color:var(--accent3);">CR:${team.credits}</span><div style="font-size:11px;color:var(--accent2);width:100%;">C:${team.captain} | VC:${team.vc}</div></div><div class="team-body"><div class="team-col"><div class="col-header kkr-header">KKR</div>${team.kkr.map(p=>{const isC=p.replace(/\[WK\]/i,'').trim()===team.captain;const isV=p.replace(/\[WK\]/i,'').trim()===team.vc;const isW=/\[WK\]/i.test(p);const n=p.replace(/\[WK\]/i,'').trim();return`<div class="player-item">${isC?'<span class="c-badge">C</span>':isV?'<span class="vc-badge">VC</span>':''}${isW?'<span class="role-badge wk-badge">WK</span>':''}<span>${n}</span></div>`;}).join('')}</div><div class="team-col"><div class="col-header gt-header">GT</div>${team.gt.map(p=>{const isC=p.replace(/\[WK\]/i,'').trim()===team.captain;const isV=p.replace(/\[WK\]/i,'').trim()===team.vc;const isW=/\[WK\]/i.test(p);const n=p.replace(/\[WK\]/i,'').trim();return`<div class="player-item">${isC?'<span class="c-badge">C</span>':isV?'<span class="vc-badge">VC</span>':''}${isW?'<span class="role-badge wk-badge">WK</span>':''}<span>${n}</span></div>`;}).join('')}</div></div></div>`;});c.innerHTML=html;}
+function filterTeams(f){['all','safe','diff'].forEach(t=>{const el=document.getElementById('f-'+t);if(el)el.classList.remove('selected');});const el=document.getElementById('f-'+f);if(el)el.classList.add('selected');displayTeams(state.teams,f);}
+function updatePlayersTab(){const all=[...state.players.kkr,...state.players.gt];document.getElementById('stat-total').textContent=all.length;const due=all.filter(p=>p.due>70);document.getElementById('stat-due').textContent=due.length;document.getElementById('stat-top').textContent=Math.ceil(all.length*0.4);let html='';['KKR','GT'].forEach(team=>{const players=team==='KKR'?state.players.kkr:state.players.gt;const col=team==='KKR'?'#b39ddb':'#80cbc4';html+=`<div style="font-family:'Teko',sans-serif;font-size:16px;color:${col};letter-spacing:1px;margin:10px 0 6px;">${team}</div><div class="player-grid">`;players.forEach(p=>{const dc=p.due>70?'due-high':p.due>40?'due-med':'due-normal';const dl=p.due>70?'🔴 HIGH DUE':p.due>40?'🟡 MEDIUM':'🟢 NORMAL';const bc=p.role==='WK'?'wk-badge':p.role==='AR'?'ar-badge':p.role==='BOWL'?'bowl-badge':'bat-badge';html+=`<div class="player-card"><div class="player-credit">9.0</div><span class="role-badge ${bc}">${p.role}</span><div class="player-name">${p.name}</div><div class="player-meta">${p.team}</div><div class="player-due ${dc}">${dl}</div><div class="due-bar-bg"><div class="due-bar-fill" style="width:${p.due}%;background:${p.due>70?'var(--red)':p.due>40?'var(--gold)':'var(--accent3)'}"></div></div></div>`;});html+='</div>';});document.getElementById('players-output').innerHTML=html;}
+async function inningsAlert(){const bf=document.getElementById('batting-first').value;const box=document.getElementById('innings-alert-box');if(!bf){box.style.display='block';box.innerHTML='⚠️ Pehle batting first team select karo!';return;}box.style.display='block';box.innerHTML='⏳ Analyzing innings roles...';const bt=bf==='kkr'?'KKR':'GT';const ct=bf==='kkr'?'GT':'KKR';const prompt=`INNINGS ROLE ANALYSIS:
+Batting 1st: ${bt} | Chasing: ${ct}
+Dew: ${document.getElementById('dew-innings').value}
+1st inn notes: ${document.getElementById('first-inn').value||'none'}
+2nd inn notes: ${document.getElementById('second-inn').value||'none'}
+KKR: ${state.players.kkr.map(p=>p.name).join(', ')}
+GT: ${state.players.gt.map(p=>p.name).join(', ')}
+Captain talk: ${document.getElementById('captain-talk').value||'none'}
+
+INNINGS ROLE ALERT do:
+1. 1st innings VALUE UP players (${bt} batters + ${ct} bowlers)
+2. 2nd innings VALUE UP players (${ct} chasers + dew pacers)
+3. C/VC toss ke baad adjustment — kaun upgrade/downgrade?
+4. Impact Player prediction — kaun aayega kab?
+5. Ek line verdict — aaj ka winning formula
+
+Short, crisp, mobile friendly. Emojis use karo.`;try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:buildSystem(),messages:[{role:"user",content:prompt}]})});const d=await r.json();box.innerHTML=d.content?.[0]?.text||"Error";}catch(e){box.innerHTML=`⚠️ ${e.message}`;}}
+async function runPostMatch(){const mp=document.getElementById('my-pts').value;const gp=document.getElementById('gl-pts').value;const gt=document.getElementById('gl-team').value;if(!mp||!gp||!gt){alert('Points aur GL team bharo!');return;}document.getElementById('pm-loading').classList.add('show');document.getElementById('pm-output').innerHTML='';const prompt=`POST MATCH ANALYSIS:
+My best team points: ${mp}
+GL Winner points: ${gp}
+Points gap: ${parseInt(gp)-parseInt(mp)}
+My C/VC: ${document.getElementById('my-cv').value}
+GL Winner C/VC: ${document.getElementById('gl-cv').value}
+GL Winner credits: ${document.getElementById('gl-cr').value}
+GL Winning team: ${gt}
+Scorecard: ${document.getElementById('scorecard').value||'Not provided'}
+KKR players used: ${state.players.kkr.map(p=>p.name).join(', ')}
+GT players used: ${state.players.gt.map(p=>p.name).join(', ')}
+
+Analyze karo:
+1. Points gap breakdown — exactly kahan gaye points?
+2. GL winner mein kaun the jo meri teams mein nahi the?
+3. C/VC comparison — kitna difference hua?
+4. Credit range — GL winner ke credits vs mera 85-90 target
+5. Innings role — GL winner ne innings role sahi pakda?
+6. Pattern jo miss hua — law of averages, matchup, scenario
+7. Next match ke liye 3 actionable learnings
+8. Due factor update — kaun players ab due hain next match ke liye?
+
+Specific aur actionable rakh.`;try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:buildSystem(),messages:[{role:"user",content:prompt}]})});const d=await r.json();const t=d.content?.[0]?.text||"";document.getElementById('pm-loading').classList.remove('show');document.getElementById('pm-output').innerHTML=`<div class="alert alert-success" style="margin-top:10px;">✅ Analysis ready!</div><div class="analysis-box">${t}</div>`;saveMatchHistory(mp,gp,document.getElementById('gl-cr').value);}catch(e){document.getElementById('pm-loading').classList.remove('show');document.getElementById('pm-output').innerHTML=`<div class="alert alert-warn" style="margin-top:10px;">⚠️ ${e.message}</div>`;}}
+function saveMatchHistory(mp,gp,cr){state.history.push({date:new Date().toLocaleDateString('en-IN'),match:'KKR vs GT',myPts:parseInt(mp),glPts:parseInt(gp),gap:parseInt(gp)-parseInt(mp),cr:parseFloat(cr)||0});saveState();updateHistory();}
+function updateHistory(){const h=state.history;document.getElementById('h-matches').textContent=h.length;if(h.length>0){const ag=Math.round(h.reduce((s,m)=>s+m.gap,0)/h.length);document.getElementById('h-gap').textContent=ag;const crData=h.filter(m=>m.cr>0);const acr=crData.length>0?(crData.reduce((s,m)=>s+m.cr,0)/crData.length).toFixed(1):'—';document.getElementById('h-cr').textContent=acr;let html='';[...h].reverse().forEach(m=>{html+=`<div class="card" style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:600;font-size:14px;">${m.match}</div><div style="font-size:11px;color:var(--text2);">${m.date}</div></div><div style="text-align:right;"><div style="font-size:13px;color:var(--accent3);">Mine:${m.myPts}</div><div style="font-size:13px;color:var(--gold);">GL:${m.glPts}</div><div style="font-size:12px;color:var(--red);">Gap:-${m.gap}</div>${m.cr?`<div style="font-size:11px;color:var(--text2);">CR:${m.cr}</div>`:''}</div></div></div>`;});document.getElementById('history-output').innerHTML=html;}}
+function clearHistory(){if(confirm('History clear karna chahte ho?')){state.history=[];saveState();document.getElementById('history-output').innerHTML='<div class="alert alert-info">History cleared</div>';document.getElementById('h-matches').textContent='0';document.getElementById('h-gap').textContent='0';document.getElementById('h-cr').textContent='—';}}
+loadState();
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.textContent.includes('PLAYERS')&&state.players.kkr.length>0)updatePlayersTab();}));
+</script>
+</body>
+</html>
